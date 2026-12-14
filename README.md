@@ -1,37 +1,34 @@
-## Welcome to GitHub Pages
+# profesone.com
 
-You can use the [editor on GitHub](https://github.com/profesone/comic-pager/edit/main/README.md) to maintain and preview the content for your website in Markdown files.
+Public site for ProFesOne / 500 Lines Media. PHP, no database, no build step. DreamHost should use `website/` as the document root for www.profesone.com.
 
-Whenever you commit to this repository, GitHub Pages will run [Jekyll](https://jekyllrb.com/) to rebuild the pages in your site, from the content in your Markdown files.
+## Pages
 
-### Markdown
+- Home — what the site is
+- Projects — each comic, a sample panel, a short description, and where to read it
+- Appearances — upcoming dates with Google, Outlook, and Apple Calendar links
+- About — shelves (PageSlam, Radiation Effect, Patreon)
+- Contact — form that emails `profesone@500lines.com`, plus a mailto link
 
-Markdown is a lightweight and easy-to-use syntax for styling your writing. It includes conventions for
+Edit projects in `website/includes/projects.php`. Edit dates in `website/includes/appearances.php`.
 
-```markdown
-Syntax highlighted code block
+## Contact mail
 
-# Header 1
-## Header 2
-### Header 3
+DreamHost `mail()` sends the form. Copy `website/config.example.php` to `website/config.php` on the server if you need a different address. `config.php` is gitignored and excluded from deploy, so a server copy is not overwritten.
 
-- Bulleted
-- List
+The form uses a session token, a hidden honeypot, a three-second minimum, and strips newlines from mail headers.
 
-1. Numbered
-2. List
+## Deploy on push to main
 
-**Bold** and _Italic_ and `Code` text
+`.github/workflows/deploy.yml` rsyncs `website/` over SSH when `main` is pushed. Add these repository secrets (Settings → Secrets and variables → Actions):
 
-[Link](url) and ![Image](src)
-```
+| Secret | Example |
+|---|---|
+| `DREAMHOST_SSH_KEY` | Private key whose public half is in DreamHost SSH keys |
+| `DREAMHOST_HOST` | Server hostname from the DreamHost panel |
+| `DREAMHOST_USER` | Shell user for the domain |
+| `DREAMHOST_PATH` | Absolute path of the domain directory, often `/home/USER/profesone.com/` |
 
-For more details see [GitHub Flavored Markdown](https://guides.github.com/features/mastering-markdown/).
+In the DreamHost panel, set the web directory for profesone.com to that folder so `index.php` is at the docroot. Enable SSH for the user. Until the four secrets exist, the workflow fails and nothing is uploaded.
 
-### Jekyll Themes
-
-Your Pages site will use the layout and styles from the Jekyll theme you have selected in your [repository settings](https://github.com/profesone/comic-pager/settings/pages). The name of this theme is saved in the Jekyll `_config.yml` configuration file.
-
-### Support or Contact
-
-Having trouble with Pages? Check out our [documentation](https://docs.github.com/categories/github-pages-basics/) or [contact support](https://support.github.com/contact) and we’ll help you sort it out.
+Do not commit `website/config.php`.

@@ -1,0 +1,26 @@
+name: Deploy to DreamHost
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync website/ to DreamHost
+        env:
+          SSH_KEY: ${{ secrets.DREAMHOST_SSH_KEY }}
+          HOST: ${{ secrets.DREAMHOST_HOST }}
+          USER: ${{ secrets.DREAMHOST_USER }}
+          TARGET: ${{ secrets.DREAMHOST_PATH }}
+        run: |
+          test -n "$SSH_KEY" && test -n "$HOST" && test -n "$USER" && test -n "$TARGET"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          rsync -az --delete --exclude config.php \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
+            website/ "${USER}@${HOST}:${TARGET}"
